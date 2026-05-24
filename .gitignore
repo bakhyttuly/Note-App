@@ -1,0 +1,17 @@
+.idea/
+.vscode/
+.DS_Store
+
+# Go build/cache
+*.exe~
+*.test
+coverage.out
+
+# Local env files
+.env
+
+# Docker/Postgres local data
+postgres_data/
+
+# Temporary archives
+*.zip

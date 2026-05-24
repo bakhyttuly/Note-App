@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: noteapp-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: akzharkyn
+      POSTGRES_DB: noteapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./noteapp/db/migrations/20260418053342_create_tables.up.sql:/docker-entrypoint-initdb.d/001_create_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d noteapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  noteapp:
+    build:
+      context: ./noteapp
+    container_name: noteapp-api
+    environment:
+      DB_DSN: host=postgres user=postgres password=akzharkyn dbname=noteapp port=5432 sslmode=disable
+      SEARCH_SERVICE_URL: http://searchservice:9090
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      searchservice:
+        condition: service_started
+
+  searchservice:
+    build:
+      context: ./searchservice
+    container_name: noteapp-searchservice
+    environment:
+      DB_DSN: host=postgres user=postgres password=akzharkyn dbname=noteapp port=5432 sslmode=disable
+    ports:
+      - "9090:9090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
